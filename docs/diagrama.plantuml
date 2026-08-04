@@ -1,0 +1,165 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+title Car Sales API - Diagrama de Clases
+
+'==========================
+' ENUMS
+'==========================
+enum Category {
+    SEDAN
+    SUV
+    PICKUP
+    HATCHBACK
+    SPORT
+}
+
+enum OrderStatus {
+    RECEIVED
+    PROCESSING
+    COMPLETED
+    CANCELLED
+}
+
+'==========================
+' DOMAIN: CUSTOMER
+'==========================
+
+class Customer {
+    -id : ObjectId
+    -email : String
+    -password : String
+    -phone : String
+}
+
+class Address {
+    -street : String
+    -city : String
+    -country : String
+    -zipCode : String
+}
+
+class WishlistItem {
+    -productId : ObjectId
+}
+
+class CartItem {
+    -productId : ObjectId
+    -quantity : int
+}
+
+class Order {
+    -id : ObjectId
+    -txnId : String
+    -total : double
+    -status : OrderStatus
+}
+
+class OrderItem {
+    -productId : ObjectId
+    -quantity : int
+    -price : double
+}
+
+'==========================
+' DOMAIN: PRODUCTS
+'==========================
+
+class Product {
+    -id : ObjectId
+    -name : String
+    -description : String
+    -category : Category
+    -price : double
+    -image : String
+    -available : boolean
+}
+
+'==========================
+' SERVICES
+'==========================
+
+class CustomerService {
+    +signup()
+    +login()
+    +getProfile()
+    +addAddress()
+    +addWishlist()
+    +removeWishlist()
+    +addCart()
+    +updateCart()
+    +removeCart()
+    +getCart()
+    +createOrder()
+}
+
+class ProductsService {
+    +getProducts()
+    +getProductById()
+    +addWishlist()
+    +removeWishlist()
+    +addCart()
+    +updateCart()
+    +removeCart()
+}
+
+class ShoppingService {
+    +createOrder()
+}
+
+'==========================
+' REPOSITORIES
+'==========================
+
+class CustomerRepository {
+    +create()
+    +findByEmail()
+    +findById()
+    +update()
+}
+
+class ProductRepository {
+    +findAll()
+    +findById()
+}
+
+'==========================
+' RELACIONES
+'==========================
+
+Customer "1" *-- "0..*" Address
+
+Customer "1" *-- "0..*" WishlistItem
+
+Customer "1" *-- "0..*" CartItem
+
+Customer "1" *-- "0..*" Order
+
+Order "1" *-- "1..*" OrderItem
+
+WishlistItem --> Product
+
+CartItem --> Product
+
+OrderItem --> Product
+
+Product --> Category
+
+Order --> OrderStatus
+
+'==========================
+' DEPENDENCIAS
+'==========================
+
+CustomerService --> CustomerRepository
+
+ProductsService --> ProductRepository
+
+ProductsService ..> CustomerService : usa
+
+ShoppingService ..> CustomerService : usa
+
+ShoppingService ..> ProductsService : consulta productos
+
+@enduml
